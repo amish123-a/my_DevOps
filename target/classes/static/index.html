@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Ювелирный магазин - Каталог</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; margin: 0; }
+        h1 { text-align: center; color: #333; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { margin: 10px 0; color: #d4af37; }
+        .price { font-weight: bold; font-size: 20px; color: #333; }
+        .material { color: #777; font-size: 14px; margin-bottom: 15px; }
+        button { width: 100%; padding: 10px; background: #d4af37; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #b5952f; }
+    </style>
+</head>
+<body>
+    <h1>💎 Каталог ювелирных изделий</h1>
+    <div class="grid" id="catalog"></div>
+
+    <script>
+        // Данные, которые мы имитируем (как в вашем JewelryController)
+        const items = [
+            { id: 1, name: "Золотое кольцо", material: "Золото 585", price: 45000 },
+            { id: 2, name: "Серебряные серьги", material: "Серебро 925", price: 3500 },
+            { id: 3, name: "Колье с рубином", material: "Платина", price: 120000 }
+        ];
+
+        // Отрисовка каталога
+        const catalogDiv = document.getElementById('catalog');
+        items.forEach(item => {
+            catalogDiv.innerHTML += `
+                <div class="card">
+                    <h3>${item.name}</h3>
+                    <p class="material">${item.material}</p>
+                    <p class="price">${item.price} руб.</p>
+                    <button onclick="buyItem('${item.name}')">Купить</button>
+                </div>
+            `;
+        });
+
+        // Функция уведомления при покупке (вызов сервиса уведомлений)
+        async function buyItem(name) {
+            // Вызов уведомления через alert
+            alert(`Вы выбрали: ${name}. Заказ оформлен!`);
+            
+            // (Опционально) Вызов Java-сервиса уведомлений
+            try {
+                await fetch('http://localhost:8083/api/notify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: `Покупка товара: ${name}`
+                });
+                console.log("Уведомление отправлено в notification-service");
+            } catch (e) {
+                console.log("Сервис уведомлений недоступен");
+            }
+        }
+    </script>
+</body>
+</html>

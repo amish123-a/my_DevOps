@@ -1,39 +1,28 @@
 package com.jewelry.shop.controller;
 
-import com.jewelry.shop.model.JewelryItem;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.web.client.RestTemplate;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/jewelry")
+@RequestMapping("/api/users")
 public class JewelryController {
 
-    private List<JewelryItem> items = new ArrayList<>();
+    @Autowired
+    private RestTemplate restTemplate;
 
-    public JewelryController() {
-        items.add(new JewelryItem(1L, "Золотое кольцо", "Золото 585", 45000.0, 10));
-        items.add(new JewelryItem(2L, "Серебряные серьги", "Серебро 925", 3500.0, 25));
-        items.add(new JewelryItem(3L, "Колье с рубином", "Платина", 120000.0, 3));
-    }
-
-    @GetMapping
-    public List<JewelryItem> getAllItems() {
-        return items;
-    }
-
-    @GetMapping("/{id}")
-    public JewelryItem getItemById(@PathVariable Long id) {
-        return items.stream()
-                .filter(item -> item.getId().equals(id))
-                .findFirst()
-                .orElse(null);
-    }
-
-    @PostMapping
-    public JewelryItem addItem(@RequestBody JewelryItem newItem) {
-        items.add(newItem);
-        return newItem;
+    @PostMapping("/register")
+    public String register(@RequestBody Map<String, String> user) {
+        String name = user.get("name");
+        System.out.println("=== РЕГИСТРАЦИЯ: " + name + " ===");
+        
+        try {
+            restTemplate.postForObject("http://notification-service:8080/api/notify", 
+                "Добро пожаловать, " + name + "!", String.class);
+            return "Пользователь " + name + " зарегистрирован и уведомлен!";
+        } catch (Exception e) {
+            return "Пользователь " + name + " создан, но уведомление не ушло.";
+        }
     }
 }

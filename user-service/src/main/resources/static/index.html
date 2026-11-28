@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация в ювелирном магазине</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; text-align: center; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 10px; background: #d4af37; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #b5952f; }
+        #message { margin-top: 15px; color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Регистрация</h2>
+    <input type="text" id="name" placeholder="Введите ваше имя" required>
+    <button onclick="registerUser()">Зарегистрироваться</button>
+    <div id="message"></div>
+</div>
+<script>
+    async function registerUser() {
+        const name = document.getElementById('name').value;
+        if (!name) { alert("Введите имя!"); return; }
+        try {
+            const response = await fetch('http://localhost:8082/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            });
+            const result = await response.text();
+            document.getElementById('message').innerText = result;
+            alert("Уведомление: Добро пожаловать, " + name + "!");
+            setTimeout(() => { window.location.href = 'http://localhost:8080/'; }, 2000);
+        } catch (error) {
+            document.getElementById('message').innerText = "Ошибка: " + error;
+        }
+    }
+        async function registerUser() {
+        const name = document.getElementById('name').value;
+        if (!name) { alert("Введите имя!"); return; }
+
+        try {
+            const response = await fetch('http://localhost:8082/api/users/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            });
+
+            const result = await response.text();
+            document.getElementById('message').innerText = result;
+
+            // Вызов уведомления
+            alert("Уведомление: Добро пожаловать, " + name + "!");
+
+            // Мгновенный переход в каталог (без задержки)
+            window.location.href = 'http://localhost:8080/';
+
+        } catch (error) {
+            document.getElementById('message').innerText = "Ошибка: " + error;
+        }
+    }
+</script>
+</body>
+</html>
